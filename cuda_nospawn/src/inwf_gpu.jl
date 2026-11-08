@@ -9,11 +9,11 @@ function inwf_gpu_kernel!(
 
     T = eltype(d_f)
 
-    # Wigner distribution
     @inbounds for i in 1:params.nmod
         x = zero(T)
         p = zero(T)
         if params.kini == 3
+            # Wigner distribution
             x = d_norm_vec[i] * d_rand_x[itraj, i]
             p = d_norm_vec[i] * d_rand_p[itraj, i]
         end
@@ -21,7 +21,7 @@ function inwf_gpu_kernel!(
         d_f[2i,     itraj] = x
     end
 
-    if !params.init_diab
+    if !params.init_diab  # assume diabatic picture for dicing
         is_adiab = false
 
         r1 = zero(Complex{T})
@@ -57,7 +57,6 @@ function inwf_gpu_kernel!(
 
         d_dm_on[itraj] = chosen_dmo
         d_Rho[itraj] = chosen_rho / chosen_weight
-
     else
         d_dm_on[itraj] = 4
         d_Rho[itraj] = one(Complex{T})

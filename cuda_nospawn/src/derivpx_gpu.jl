@@ -4,8 +4,9 @@
     T = eltype(u)
     du = MVector{length(u), T}(undef)
 
+    @inbounds begin
     # dx/dt
-    @inbounds for i in 1:ctx.params.nmod
+    for i in 1:ctx.params.nmod
         k_p = 2i - 1  # index for p
         k_x = 2i      # index for x
         du[k_x] = ctx.d_wf[i, 3] * u[k_p]
@@ -35,11 +36,12 @@
     end
 
     # dp/dt = -dV/dx for tuning modes
-    @inbounds for i in (1 + ctx.params.nmodc):ctx.params.nmod
+    for i in (1 + ctx.params.nmodc):ctx.params.nmod
         kak  = (ctx.d_kappa[i, 3] - ctx.d_kappa[i, 2])/2
         kakp = (ctx.d_kappa[i, 3] + ctx.d_kappa[i, 2])/2
         k_p = 2i - 1  # index for p
         k_x = 2i      # index for x
+        # momenta tuning modes
         if current_dmo == 1
             du[k_p] = -(ctx.d_wf[i, 3] * u[k_x] + kakp - ph * kak)
         elseif current_dmo == 4
@@ -49,6 +51,7 @@
         end
     end
 
+    end  # @inbounds
     return du
 end
 

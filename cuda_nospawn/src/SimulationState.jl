@@ -69,16 +69,18 @@ Base.@kwdef mutable struct SimulationState{T<:AbstractFloat, TI<:Integer}
     # trajectory loop and output
     itraj::Int = 1
 
-    # used in threads_spawn/src/rk4.jl (not in cuda_(no)spawn/)
-    rk4_k1::Vector{T} = zeros(T, neq)
-    rk4_k2::Vector{T} = zeros(T, neq)
-    rk4_k3::Vector{T} = zeros(T, neq)
-    rk4_k4::Vector{T} = zeros(T, neq)
-    rk4_utmp::Vector{T} = zeros(T, neq)
-
+    # BEGIN: used in threads_spawn/src/rk4.jl (not in cuda_(no)spawn/)
+    rk4_k1    ::Vector{T} = zeros(T, neq)
+    rk4_k2    ::Vector{T} = zeros(T, neq)
+    rk4_k3    ::Vector{T} = zeros(T, neq)
+    rk4_k4    ::Vector{T} = zeros(T, neq)
+    rk4_utmp  ::Vector{T} = zeros(T, neq)
     symplct_df::Vector{T} = zeros(T, neq)
-
     rng::Random.Xoshiro = Random.Xoshiro(iran)
+    # END
+
+    # BEGIN: for qcltfd
+    # END
 end
 
 """ helper wrapper """

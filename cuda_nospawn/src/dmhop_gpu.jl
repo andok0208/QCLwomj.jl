@@ -6,6 +6,7 @@
     # indent to match threads_spawn
         bfac = b_factor_gpu((@view ctx.d_f[:, itraj]), ctx)
         sign_dxd = sign(bfac)
+
         epsilon = abs(bfac) * ctx.params.deltat
         branch_weight = one(T) + 2epsilon
         mc_norm = one(T) / branch_weight

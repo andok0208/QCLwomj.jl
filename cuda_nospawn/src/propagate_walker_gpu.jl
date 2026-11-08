@@ -28,6 +28,6 @@ function propagate_walker_gpu!(
         ctx.d_f[idx, itraj] = u[idx]
     end
 
-    return
+    return nothing
 end
 

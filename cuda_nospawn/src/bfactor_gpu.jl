@@ -1,5 +1,5 @@
 # --- bfactor_gpu.jl ---
-""" 
+"""
 coefficient for linear term of coupling mode 
 (velocity vector . nonadiabatic coupling vector) 
 """
@@ -13,7 +13,6 @@ coefficient for linear term of coupling mode
         val += ctx.d_wf[i, 3] * kak * u[2i - 1]  # 2i-1 : index for p
     end
 
-    fak = zero(T)
     if ctx.params.cmode
         fak = ctx.d_lambda[1, 1] / (2 * (dh_loc^2 + ctx.d_lambda[1, 1]^2 * u[2]^2))
         val = ctx.d_wf[1, 3] * u[1] * dh_loc - u[2] * val

@@ -6,6 +6,7 @@
 #   function launch_todia_kernel
 #   function launch_inwf_kernel
 #   function initialize_simulation_on_gpu
+
 using CUDA
 using Random
 using StaticArrays
@@ -95,7 +96,6 @@ function run_gpu_simulation(
     println("--- Initializing walkers ...")
     d_f, d_Rho, d_dm_on = 
         initialize_simulation_on_gpu(d_f, d_Rho, d_dm_on, cpu_state, nran_size, params)
-
     CUDA.synchronize()
     t_end = time_ns()
     println("--- elapsed time: $((t_end - t_start)/1e9) sec")
@@ -121,14 +121,16 @@ function run_gpu_simulation(
         # one-step propagation of all walkers (benchmark first and last steps conditionally to avoid synchronization)
         if ti == 1 || ti == (cpu_state.ntime - 1)
             gpu_time = CUDA.@elapsed launch_simulation_kernel(
-                d_f, d_Rho, d_dm_on, cpu_state.E, cpu_state.wf, cpu_state.kappa, cpu_state.lambda,
+                d_f, d_Rho, d_dm_on, 
+                cpu_state.E, cpu_state.wf, cpu_state.kappa, cpu_state.lambda,
                 d_zeta1, d_zeta2, t1, t2, 
                 nran_size, params, threads_per_block, blocks_per_grid
             )
             println("gpu_time for simulation_kernel at ti = $ti : $gpu_time sec.")
         else
             launch_simulation_kernel(
-                d_f, d_Rho, d_dm_on, cpu_state.E, cpu_state.wf, cpu_state.kappa, cpu_state.lambda,
+                d_f, d_Rho, d_dm_on, 
+                cpu_state.E, cpu_state.wf, cpu_state.kappa, cpu_state.lambda,
                 d_zeta1, d_zeta2, t1, t2, 
                 nran_size, params, threads_per_block, blocks_per_grid
             )
@@ -230,6 +232,7 @@ function launch_simulation_kernel(
     )
 end
 
+
 function launch_todia_kernel(
     d_Pdf_step1, d_Pdf_step2, d_f, d_Rho, d_dm_on, E_cpu, lambda_cpu, kappa_cpu,
     nran_size, params, threads_per_block, blocks_per_grid
@@ -247,6 +250,7 @@ function launch_todia_kernel(
         )
     )
 end
+
 
 function launch_inwf_kernel(
     d_f, d_Rho, d_dm_on, nran_size, d_norm_vec, E_cpu, lambda_cpu, kappa_cpu,
@@ -269,6 +273,7 @@ function launch_inwf_kernel(
         )
     )
 end
+
 
 function initialize_simulation_on_gpu(
     d_f, d_Rho, d_dm_on, state::SimulationState, nran_size, params

@@ -6,35 +6,26 @@
 #   function delta_E_gpu
 #   function Epot_ad_gpu
 
-""" S matrix elements in a tuple """
-@inline function smat_c_gpu(f_val, delta, d_lambda, d_E, is_adiab, params)
+""" S-matrix for two level coupling """
+@inline function smat_c_gpu(f_val, dE_dia, d_lambda, d_E, is_adiab, params)
     T = eltype(d_E)
-    lQ = zero(T)
-    sgn_c = one(T)
-    W = zero(T)
 
     if params.cmode
-        lQ = f_val
-        lQ = d_lambda[1, 1] * lQ
-        if lQ >= zero(T)
-            sgn_c = one(T)
-        else
-            sgn_c = -one(T)
-        end
-        W = sqrt(delta^2 + lQ^2)
+        lQ = d_lambda[1, 1] * f_val
+        sgn_c = lQ >= 0.0 ? 1.0 : -1.0
+        W = sqrt(dE_dia^2 + lQ^2)
     end
 
     if params.spinbo
-        g = d_E[4]  # = 2V_12
         sgn_c = one(T)
-        W = sqrt(delta^2 + g^2)
+        W = sqrt(dE_dia^2 + d_E[4]^2)  # E[4] = 2V_12
     end
 
     sqrtwo = sqrt(T(2))
-    s1 = (one(T) / sqrtwo) * sqrt(one(T) + delta / W) * sgn_c  # S11
-    s2 = (one(T) / sqrtwo) * sqrt(one(T) - delta / W)          # S12
-    s3 = -s2                                                   # S21
-    s4 = s1                                                    # S22
+    s1 = (one(T) / sqrtwo) * sqrt(one(T) + dE_dia / W) * sgn_c  # S11
+    s2 = (one(T) / sqrtwo) * sqrt(one(T) - dE_dia / W)          # S12
+    s3 = -s2                                                    # S21
+    s4 =  s1                                                    # S22
 
     if is_adiab
         s2, s3 = s3, s2
@@ -66,10 +57,10 @@ function todia_kernel!(
         r4 = rho_val
     end
 
-    delta = delta_E_gpu(d_f, itraj, d_E, d_kappa, params)
+    dE_dia = delta_E_gpu(d_f, itraj, d_E, d_kappa, params)
     f_val = d_f[2, itraj]
     tfad_val = true
-    s1, s2, s3, s4 = smat_c_gpu(f_val, delta, d_lambda, d_E, tfad_val, params)
+    s1, s2, s3, s4 = smat_c_gpu(f_val, dE_dia, d_lambda, d_E, tfad_val, params)
 
     r1_new = r1 * s1 * s1 + (r2 + r3) * s1 * s3 + r4 * s3 * s3
     r4_new = r1 * s2 * s2 + s2 * s4 * (r2 + r3) + r4 * s4 * s4
@@ -88,10 +79,10 @@ end
         return r1, r2, r3, r4, true
     end
 
-    delta = delta_E_gpu(d_f, itraj, d_E, d_kappa, params)
+    dE_dia = delta_E_gpu(d_f, itraj, d_E, d_kappa, params)
 
     f_val = d_f[2, itraj]
-    s1, s2, s3, s4 = smat_c_gpu(f_val, delta, d_lambda, d_E, is_adiab, params)
+    s1, s2, s3, s4 = smat_c_gpu(f_val, dE_dia, d_lambda, d_E, is_adiab, params)
 
     # (S+) * (Rho) * (S)
     new_r1 = r1*s1*s1 + (r2+r3)*s1*s3 + r4*s3*s3
@@ -102,30 +93,34 @@ end
     return new_r1, new_r2, new_r3, new_r4, true
 end
 
-""" diabatic energy difference """
+""" energy difference of diabatic surfaces at the nuclear configuration """
+# multiple dispatch for use in derivpx_gpu()
 @inline function delta_E_gpu(u, ctx)
     T = eltype(u)
-    val = (ctx.d_E[3] - ctx.d_E[2])/2
+    dE_dia = (ctx.d_E[3] - ctx.d_E[2])/2
     @inbounds for i in (1 + ctx.params.nmodc):ctx.params.nmod
         kak = (ctx.d_kappa[i, 3] - ctx.d_kappa[i, 2])/2
-        val += kak * u[2i]  # 2i : index for x
+        dE_dia += kak * u[2i]  # 2i : index for x
     end
-    return val
+    return dE_dia
 end
 
 # multiple dispatch for use in toadia_gpu() and todia_kernel!()
 @inline function delta_E_gpu(f, itraj, d_E, d_kappa, params)
     T = eltype(f)
-    val = (d_E[3] - d_E[2])/2
+    dE_dia = (d_E[3] - d_E[2])/2
     @inbounds for i in (1 + params.nmodc):params.nmod
         kak = (d_kappa[i, 3] - d_kappa[i, 2])/2
-        val += kak * f[2i, itraj]  # 2i : index for x
+        dE_dia += kak * f[2i, itraj]  # 2i : index for x
     end
-    return val
+    return dE_dia
 end
 
-""" adiabatic potential energy """
-@inline function Epot_ad_gpu(u, delta, ctx, istate)
+"""
+adiabatic potential energy of surface istate from nuclear configuration
+and the diabatic energy difference dE_dia.
+"""
+@inline function Epot_ad_gpu(u, dE_dia, ctx, istate)
     T = eltype(u)
 
     val = zero(T)
@@ -133,20 +128,21 @@ end
         val += ctx.d_wf[i, 3] * u[2i]^2  # 2i : index for x
     end
 
+    # linear coupling (shift) term (after coupling mode nmodc)
     val1 = zero(T)
     @inbounds for i in (1 + ctx.params.nmodc):ctx.params.nmod
         val1 += (ctx.d_kappa[i, 3] + ctx.d_kappa[i, 2]) * u[2i]
     end
 
+    # average energy
     qquad = (ctx.d_E[3] + ctx.d_E[2])/2 + (val + val1)/2
 
-    val2 = delta^2
+    # off-diagonal coupling term
+    val2 = dE_dia^2
     if ctx.params.cmode
-        lam = ctx.d_lambda[1, 1]
-        val2 = delta^2 + (lam * u[2])^2
+        val2 = dE_dia^2 + (ctx.d_lambda[1, 1] * u[2])^2
     elseif ctx.params.spinbo
-        g = ctx.d_E[4]  # = 2V_12
-        val2 = delta^2 + g^2
+        val2 = dE_dia^2 + ctx.d_E[4]^2  # E[4] = 2V_12
     end
 
     if istate == 1
