@@ -18,7 +18,7 @@ coefficient for linear term of coupling mode
         val = ctx.d_wf[1, 3] * u[1] * dh_loc - u[2] * val
         bfac = val * fak
     elseif ctx.params.spinbo
-        fak = (ctx.d_E[4]/2) / (dh_loc^2 + ctx.d_E[4]^2)  # E[4]=g=2V_12
+        fak = (ctx.d_E[4]/2) / (dh_loc^2 + ctx.d_E[4]^2)
         bfac = -val * fak
     else
         bfac = zero(T)

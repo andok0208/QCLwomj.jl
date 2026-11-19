@@ -15,7 +15,7 @@ function winit!(state::SimulationState)
 
     state.E[2] = state.E_ho[1]
     state.E[3] = state.E_ho[2]
-    state.E[4] = state.gconst  # g=2V_12
+    state.E[4] = state.gconst
 
     # coupling modes (nmodc1)
     if state.cmode

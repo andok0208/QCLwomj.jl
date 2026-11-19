@@ -24,7 +24,7 @@ model_params = Dict{String, Any}(
     "model"     => String(get(model_cfg, "model", "spinbo")),
     "nmodc1"    => Int(get(model_cfg, "nmodc1", 0)),
     "nmodt"     => Int(get(model_cfg, "nmodt",  1)),
-    "init_diab" => Bool(get(model_cfg, "init_diab", true)),
+    "init_adia" => Bool(get(model_cfg, "init_adia", true)),
     "ntime"     => Int(get(model_cfg, "ntime", 1600)),
     "deltat"    => Float64(get(model_cfg, "deltat", 0.05))
 )
@@ -76,7 +76,7 @@ function main_multi_gpu(N_GPUS, total_nran, T, TI, model_params)
         model     = model_params["model"],
         nmodc1    = TI(model_params["nmodc1"]), 
         nmodt     = TI(model_params["nmodt"]), 
-        init_diab = Bool(model_params["init_diab"]), 
+        init_adia = Bool(model_params["init_adia"]), 
         ntime     = TI(model_params["ntime"]),
         deltat    = T(model_params["deltat"]),
         T=T, TI=TI

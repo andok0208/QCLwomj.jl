@@ -21,7 +21,7 @@ function inwf_gpu_kernel!(
         d_f[2i,     itraj] = x
     end
 
-    if !params.init_diab  # assume diabatic picture for dicing
+    if !params.init_adia  # assume diabatic picture for dicing
         is_adiab = false
 
         r1 = zero(Complex{T})

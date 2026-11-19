@@ -29,7 +29,7 @@ function input!(state::SimulationState)
         println("model = $(state.model): Spin-Boson model")
         state.E_ho[1]  = 0.3
         state.E_ho[2]  = 0.6
-        g = 0.1  # eV
+        g = 0.1
         state.gconst = g
         state.w1    = g
         state.k1[1] = 2.5g

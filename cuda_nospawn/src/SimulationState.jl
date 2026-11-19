@@ -58,7 +58,7 @@ Base.@kwdef mutable struct SimulationState{T<:AbstractFloat, TI<:Integer}
     iran::Int                 = 123
     eTemp::T                  = zero(T)
     norm_vec::Vector{T}       = ones(T, nmod)
-    init_diab::Bool           = false
+    init_adia::Bool           = false
 
     is_adiab::Bool            = false
 

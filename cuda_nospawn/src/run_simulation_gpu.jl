@@ -66,7 +66,7 @@ function run_gpu_simulation(
         kini  = TI(cpu_state.kini),
         cmode = cpu_state.cmode,
         spinbo = cpu_state.spinbo,
-        init_diab = cpu_state.init_diab,
+        init_adia = cpu_state.init_adia,
         deltat = cpu_state.deltat,
         t_offset = cpu_state.t_offset
     )

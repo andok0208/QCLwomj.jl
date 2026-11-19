@@ -18,7 +18,7 @@
 
     if params.spinbo
         sgn_c = one(T)
-        W = sqrt(dE_dia^2 + d_E[4]^2)  # E[4] = 2V_12
+        W = sqrt(dE_dia^2 + d_E[4]^2)
     end
 
     sqrtwo = sqrt(T(2))
@@ -142,7 +142,7 @@ and the diabatic energy difference dE_dia.
     if ctx.params.cmode
         val2 = dE_dia^2 + (ctx.d_lambda[1, 1] * u[2])^2
     elseif ctx.params.spinbo
-        val2 = dE_dia^2 + ctx.d_E[4]^2  # E[4] = 2V_12
+        val2 = dE_dia^2 + ctx.d_E[4]^2
     end
 
     if istate == 1

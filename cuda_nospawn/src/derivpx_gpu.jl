@@ -20,7 +20,7 @@
         v12 = ctx.d_lambda[1, 1] * u[2]
         phc = (v12 * ctx.d_lambda[1, 1]) / sqrt(dh_loc^2 + v12^2)
     elseif ctx.params.spinbo
-        v12 = ctx.d_E[4]  # E[4] = g = 2V_12
+        v12 = ctx.d_E[4]
     end
     ph = dh_loc / sqrt(dh_loc^2 + v12^2)
 
