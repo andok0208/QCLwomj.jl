@@ -28,5 +28,17 @@ K. Ando and M. Santer, "Mixed quantum-classical Liouville molecular dynamics wit
 ```
 The GPU implementation is described in:
 <br>
-K. Ando, "GPU implementation of mixed quantum-classical Liouville molecular dynamics without momentum jump", [*Chem. Phys. Lett.* **901**, 143137 (2027)](https://doi.org/10.1016/j.cplett.2026.143137). [arXiv.2608.14544](https://arxiv.org/abs/2608.14544).
+K. Ando, "GPU implementation of mixed quantum-classical Liouville molecular dynamics without momentum jump", [*Chem. Phys. Lett.* **901**, 143137 (2027)](https://doi.org/10.1016/j.cplett.2026.143137) / [arXiv.2608.14544](https://arxiv.org/abs/2608.14544).
+
+```
+@article{Ando_gpu_2027,
+ author  = {Ando, Koji},
+ title   = {{GPU} implementation of mixed quantum–classical {Liouville} molecular dynamics without momentum jump},
+ journal = {Chem. Phys. Lett.},
+ volume  = {901},
+ pages   = {143137},
+ year    = {2027},
+ doi     = {10.1016/j.cplett.2026.143137}
+}
+```
 

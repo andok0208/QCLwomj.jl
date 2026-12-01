@@ -1,28 +1,26 @@
 # --- bfactor_gpu.jl ---
-"""
-coefficient for linear term of coupling mode 
-(velocity vector . nonadiabatic coupling vector) 
-"""
+""" linear coupling (velocity vector * nonadiabatic coupling vector) """
 @inline function b_factor_gpu(u, ctx)
     T = eltype(u)
-    dh_loc = delta_E_gpu(u, ctx)
+    @inbounds begin
 
-    val = zero(T)
-    @inbounds for i in (1 + ctx.params.nmodc):ctx.params.nmod
-        kak = (ctx.d_kappa[i, 3] - ctx.d_kappa[i, 2])/2
-        val += ctx.d_wf[i, 3] * kak * u[2i - 1]  # 2i-1 : index for p
+    dE_dia = deltaE_dia_gpu(u, ctx)
+    bfac = zero(T)
+    for i in (1 + ctx.params.nmodc):ctx.params.nmod
+        kappa_dh = (ctx.d_kappa[i, 3] - ctx.d_kappa[i, 2])/2
+        bfac += ctx.d_wf[i, 3] * kappa_dh * u[2i-1]  # 2i-1 : index for p
     end
 
     if ctx.params.cmode
-        fak = ctx.d_lambda[1, 1] / (2 * (dh_loc^2 + ctx.d_lambda[1, 1]^2 * u[2]^2))
-        val = ctx.d_wf[1, 3] * u[1] * dh_loc - u[2] * val
-        bfac = val * fak
+        bfac = ctx.d_wf[1, 3] * u[1] * dE_dia - u[2] * bfac
+        bfac *= ( ctx.d_lambda[1, 1] / (dE_dia^2 + ctx.d_lambda[1, 1]^2 * u[2]^2) )/2
     elseif ctx.params.spinbo
-        fak = (ctx.d_E[4]/2) / (dh_loc^2 + ctx.d_E[4]^2)
-        bfac = -val * fak
+        bfac *= -( ctx.d_E[4] / (dE_dia^2 + ctx.d_E[4]^2) )/2
     else
         bfac = zero(T)
     end
+
+    end  # @inbounds
     return bfac
 end
 

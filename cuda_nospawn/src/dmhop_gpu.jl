@@ -8,12 +8,12 @@
         sign_dxd = sign(bfac)
 
         epsilon = abs(bfac) * ctx.params.deltat
+        #epsilon = one(T) - exp(-abs(bfac) * ctx.params.deltat)
         branch_weight = one(T) + 2epsilon
         mc_norm = one(T) / branch_weight
 
         if t >= ctx.params.t_offset
             if zeta1 <= mc_norm  # stay
-                dmo_new = ctx.d_dm_on[itraj]
                 ctx.d_Rho[itraj] *= branch_weight
             else  # transition
                 dmo = ctx.d_dm_on[itraj]
@@ -51,10 +51,8 @@
                     end
                 end
                 ctx.d_Rho[itraj] = Rho_new * branch_weight
+                ctx.d_dm_on[itraj] = dmo_new
             end
-        else  # t < t_offset
-            dmo_new = ctx.d_dm_on[itraj]
         end
-        ctx.d_dm_on[itraj] = dmo_new
 end
 
